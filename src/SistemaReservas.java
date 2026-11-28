@@ -65,14 +65,14 @@ public class SistemaReservas {
     //   5. Duration.between(inicio, fin).toMinutes() > MAX_HORAS * 60
     //                                              -> "La duracion maxima es de 2 horas"
     public void validarHorario(LocalDateTime inicio, LocalDateTime fin) {
-        // TODO Josee
+        // TODO Joseee
         throw new UnsupportedOperationException("Pendiente (Jose): ...");
     }
 
     //Busqueda lineal: cuenta las de ese usuario (mismo Banner),
     //en esa fecha y que NO esten "Cancelada"
     public int reservasDelDia(Usuario usuario, LocalDate fecha) {
-        // TODO Josee
+        // TODO Joseee
         throw new UnsupportedOperationException("Pendiente (Jose): reservasDelDia");
     }
 
@@ -85,7 +85,7 @@ public class SistemaReservas {
     //   La reserva se saca con anterior.getValue()
     public boolean hayConflicto(String idSala, LocalDateTime inicio, LocalDateTime fin) {
         TreeMap<LocalDateTime, Reserva> agenda = agendaDe(idSala);
-        // TODO Josee
+        // TODO Joseee
         throw new UnsupportedOperationException("Pendiente (Jose): ...");
 
     }
@@ -93,7 +93,7 @@ public class SistemaReservas {
     // BUSCAR AULA LIBRE. Recorre salas.candidatasPara(personas) y devuelve
     // la primera sin conflicto. Si ninguna sirve devuelve null
     public Sala buscarSalaLibre(int personas, LocalDateTime inicio, LocalDateTime fin) {
-        // TODO Josee
+        // TODO Joseee
         throw new UnsupportedOperationException("Pendiente (Jose): ...");
     }
 
@@ -106,7 +106,7 @@ public class SistemaReservas {
     //   5. return crearReservaEnSala(...)
     public Reserva crearReserva(String banner, int personas,
                                 LocalDateTime inicio, LocalDateTime fin) {
-        // TODO Josee
+        // TODO Joseee
         throw new UnsupportedOperationException("Pendiente (Jose): crearReserva");
     }
 
@@ -121,14 +121,14 @@ public class SistemaReservas {
     public Reserva crearReservaEnSala(String banner, String idSala, int personas,
                                       LocalDateTime inicio, LocalDateTime fin) {
 
-        // TODO Josee
+        // TODO Joseee
         throw new UnsupportedOperationException("Pendiente (Jose): ...");
     }
 
     // M3.3 AGENDA DEL DIA. Recorre agendaDe(idSala).values() (ya sale ordenado por hora)
     // y guarda en un ArrayList las de esa fecha
     public ArrayList<Reserva> agendaDelDia(String idSala, LocalDate fecha) {
-        // TODO Josee
+        // TODO Joseee
         throw new UnsupportedOperationException("Pendiente (Jose): agendaDelDia");
     }
 
@@ -140,7 +140,7 @@ public class SistemaReservas {
     //   4. setEstado("Cancelada") y agendaDe(idSala).remove(reserva.getInicio())
     //   5. AL FINAL: if (espera != null) { espera.aulaLiberada(reserva.getSala()); }
     public void cancelarReserva(String idReserva, String bannerCancela) {
-        // TODO Josee
+        // TODO Joseee
         throw new UnsupportedOperationException("Pendiente (Jose): cancelarReserva");
     }
 
