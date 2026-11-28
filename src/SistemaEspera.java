@@ -3,7 +3,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.PriorityQueue;
 
-// M5 LISTA DE ESPERA (modulo principal) - Responsable: Kevin
 public class SistemaEspera {
 
     private SistemaUsuarios usuarios;
@@ -36,15 +35,26 @@ public class SistemaEspera {
     //   1. Si tienen distintas faltas -> return a.getFaltas() - b.getFaltas();
     //   2. Si empatan, va primero quien se anoto antes -> return a.getNumero() - b.getNumero();
     public int compararPrioridad(SolicitudEspera a, SolicitudEspera b) {
-        // TODO Kevin
-        throw new UnsupportedOperationException("Pendiente (Kevin): compararPrioridad");
+        // Menos faltas va primero
+        if (a.getFaltas() != b.getFaltas()) {
+            return a.getFaltas() - b.getFaltas();
+        }
+
+        // Empate: va primero quien se anotó antes
+        return a.getNumero() - b.getNumero();
     }
 
     // M5.2 BUSCAR SOLICITUD ACTIVA. Busqueda lineal en solicitudes:
     // mismo Banner y estado "En espera". Si no hay devuelve null
     public SolicitudEspera buscarActiva(String banner) {
-        // TODO Kevin
-        throw new UnsupportedOperationException("Pendiente (Kevin): buscarActiva");
+        for (SolicitudEspera s : solicitudes) {
+            if (s.getUsuario().getBanner().equals(banner) &&
+                    s.getEstado().equals("En espera")) {
+                return s;
+            }
+        }
+
+        return null;
     }
 
     // M5.3 CADUCAR. Recorre solicitudes: las "En espera" cuyo inicio ya paso
@@ -65,8 +75,34 @@ public class SistemaEspera {
     //   7. contador++, crear con ese numero, cola.add(s), solicitudes.add(s), devolver
     public SolicitudEspera anotarse(String banner, int personas,
                                     LocalDateTime inicio, LocalDateTime fin) {
-        // TODO Kevin
-        throw new UnsupportedOperationException("Pendiente (Kevin): anotarse");
+        Usuario usuario = usuarios.buscarUsuario(banner);
+
+        if (!usuario.puedeReservar()) {
+            throw new IllegalArgumentException("El recepcionista no puede anotarse");
+        }
+
+        if (personas < 1 || personas > SistemaReservas.MAX_PERSONAS) {
+            throw new IllegalArgumentException("El numero de personas debe estar entre 1 y 8");
+        }
+
+        reservas.validarHorario(inicio, fin);
+        caducarVencidas();
+
+        if (buscarActiva(banner) != null) {
+            throw new IllegalArgumentException("Ya tiene una solicitud activa");
+        }
+
+        if (reservas.buscarSalaLibre(personas, inicio, fin) != null) {
+            throw new IllegalArgumentException("Hay aulas libres, reserve directamente");
+        }
+
+        contador++;
+        SolicitudEspera solicitud = new SolicitudEspera(contador, usuario, personas, inicio, fin);
+
+        cola.add(solicitud);
+        solicitudes.add(solicitud);
+
+        return solicitud;
     }
 
     // M5.5 SE LIBERO UN AULA. M3 llama a este metodo al cancelar
