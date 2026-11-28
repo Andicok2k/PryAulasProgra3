@@ -18,8 +18,27 @@ public class SistemaUsuarios {
     //   4. usuarios.containsKey(banner)  -> "Ya existe un usuario con ese Banner"
     //   5. Crear, usuarios.put(banner, usuario) y devolverlo
     public Usuario registrar(String banner, String nombre, String correo, String rol) {
-        // TODO Andres
-        throw new UnsupportedOperationException("Pendiente (Andres): registrar usuario");
+        if (banner == null || banner.trim().isEmpty()) {
+            throw new IllegalArgumentException("El Banner es obligatorio");
+        }
+
+        if (nombre == null || nombre.trim().isEmpty()) {
+            throw new IllegalArgumentException("El nombre es obligatorio");
+        }
+
+        if (rol == null || (!rol.equals("Estudiante") &&
+                !rol.equals("Profesor") && !rol.equals("Recepcionista"))) {
+            throw new IllegalArgumentException("El rol no es valido");
+        }
+
+        if (usuarios.containsKey(banner)) {
+            throw new IllegalArgumentException("Ya existe un usuario con ese Banner");
+        }
+
+        Usuario usuario = new Usuario(banner, nombre, correo, rol);
+        usuarios.put(banner, usuario);
+
+        return usuario;
     }
 
     // M2.2 BUSCAR. usuarios.get(banner); si da null -> "Usuario no encontrado"

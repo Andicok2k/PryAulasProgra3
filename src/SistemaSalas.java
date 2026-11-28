@@ -140,20 +140,31 @@ public class SistemaSalas {
 
     // M1.6 FILTRAR POR PISO. Busqueda lineal que devuelve un ArrayList nuevo
     public ArrayList<Sala> filtrarPorPiso(int piso) {
-        // TODO Andres
-        throw new UnsupportedOperationException("Pendiente (Andres): filtrarPorPiso");
+        ArrayList<Sala> resultado = new ArrayList<>();
+
+        for (Sala sala : salas) {
+            if (sala.getPiso() == piso) {
+                resultado.add(sala);
+            }
+        }
+
+        return resultado;
     }
 
     // M1.7 INACTIVAR. Motivo vacio -> "El motivo es obligatorio". Usa buscarSala
     public void inactivar(String id, String motivo) {
-        // TODO Andres
-        throw new UnsupportedOperationException("Pendiente (Andres): inactivar");
+        if (motivo == null || motivo.trim().isEmpty()) {
+            throw new IllegalArgumentException("El motivo es obligatorio");
+        }
+
+        Sala sala = buscarSala(id);
+        sala.inactivar(motivo);
     }
 
     // M1.8 ACTIVAR. Usa buscarSala
     public void activar(String id) {
-        // TODO Andres
-        throw new UnsupportedOperationException("Pendiente (Andres): activar");
+        Sala sala = buscarSala(id);
+        sala.activar();
     }
 
     // Ya hecho: la ventana lo necesita
