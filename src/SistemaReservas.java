@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
-// M3 RESERVAS (modulo principal) - Responsable: Jose
 public class SistemaReservas {
 
     public static final int MAX_RESERVAS_POR_DIA = 2;
@@ -66,12 +65,29 @@ public class SistemaReservas {
     //   5. Duration.between(inicio, fin).toMinutes() > MAX_HORAS * 60
     //                                              -> "La duracion maxima es de 2 horas"
     public void validarHorario(LocalDateTime inicio, LocalDateTime fin) {
-        // TODO Jose
-        throw new UnsupportedOperationException("Pendiente (Jose): validarHorario");
+        if (!fin.isAfter(inicio)) {
+            throw new IllegalArgumentException("La hora de fin debe ser despues del inicio");
+        }
+
+        if (!inicio.toLocalDate().equals(fin.toLocalDate())) {
+            throw new IllegalArgumentException("Debe ser el mismo dia");
+        }
+
+        if (!inicio.isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("La fecha debe ser futura");
+        }
+
+        if (inicio.toLocalTime().isBefore(APERTURA) || fin.toLocalTime().isAfter(CIERRE)) {
+            throw new IllegalArgumentException("Fuera del horario de la biblioteca");
+        }
+
+        if (Duration.between(inicio, fin).toMinutes() > MAX_HORAS * 60) {
+            throw new IllegalArgumentException("La duracion maxima es de 2 horas");
+        }
     }
 
-    // RESERVAS DEL DIA. Busqueda lineal: cuenta las de ese usuario (mismo Banner),
-    // en esa fecha y que NO esten "Cancelada"
+    //Busqueda lineal: cuenta las de ese usuario (mismo Banner),
+    //en esa fecha y que NO esten "Cancelada"
     public int reservasDelDia(Usuario usuario, LocalDate fecha) {
         // TODO Jose
         throw new UnsupportedOperationException("Pendiente (Jose): reservasDelDia");
@@ -85,15 +101,36 @@ public class SistemaReservas {
     //     -> hay conflicto si NO es null y su inicio es antes (isBefore) de mi fin
     //   La reserva se saca con anterior.getValue()
     public boolean hayConflicto(String idSala, LocalDateTime inicio, LocalDateTime fin) {
-        // TODO Jose
-        throw new UnsupportedOperationException("Pendiente (Jose): hayConflicto");
+        TreeMap<LocalDateTime, Reserva> agenda = agendaDe(idSala);
+
+        // La reserva que empieza a mi misma hora o justo antes
+        Map.Entry<LocalDateTime, Reserva> anterior = agenda.floorEntry(inicio);
+
+        if (anterior != null && anterior.getValue().getFin().isAfter(inicio)) {
+            return true;
+        }
+
+        // La reserva que empieza a mi misma hora o justo despues
+        Map.Entry<LocalDateTime, Reserva> siguiente = agenda.ceilingEntry(inicio);
+
+        if (siguiente != null && siguiente.getValue().getInicio().isBefore(fin)) {
+            return true;
+        }
+
+        return false;
+
     }
 
     // BUSCAR AULA LIBRE. Recorre salas.candidatasPara(personas) y devuelve
     // la primera sin conflicto. Si ninguna sirve devuelve null
     public Sala buscarSalaLibre(int personas, LocalDateTime inicio, LocalDateTime fin) {
-        // TODO Jose
-        throw new UnsupportedOperationException("Pendiente (Jose): buscarSalaLibre");
+        for (Sala sala : salas.candidatasPara(personas)) {
+            if (!hayConflicto(sala.getId(), inicio, fin)) {
+                return sala;
+            }
+        }
+
+        return null;
     }
 
     // M3.1 CREAR RESERVA con aula automatica
@@ -119,8 +156,38 @@ public class SistemaReservas {
     //   7. Crear con siguienteId(), reservas.add(r), agendaDe(idSala).put(inicio, r), devolver
     public Reserva crearReservaEnSala(String banner, String idSala, int personas,
                                       LocalDateTime inicio, LocalDateTime fin) {
-        // TODO Jose
-        throw new UnsupportedOperationException("Pendiente (Jose): crearReservaEnSala");
+        Usuario usuario = usuarios.buscarUsuario(banner);
+
+        if (!usuario.puedeReservar()) {
+            throw new IllegalArgumentException("El recepcionista no puede reservar");
+        }
+
+        validarHorario(inicio, fin);
+
+        Sala sala = salas.buscarSala(idSala);
+
+        if (!sala.isActiva()) {
+            throw new IllegalArgumentException("El aula esta inactiva");
+        }
+
+        if (personas < 1 || personas > sala.getCapacidad()) {
+            throw new IllegalArgumentException("El grupo no cabe en esa aula");
+        }
+
+        if (reservasDelDia(usuario, inicio.toLocalDate()) >= MAX_RESERVAS_POR_DIA) {
+            throw new IllegalArgumentException("Ya tiene el maximo de reservas del dia");
+        }
+
+        if (hayConflicto(idSala, inicio, fin)) {
+            throw new IllegalArgumentException("Conflicto de horario en esa aula");
+        }
+
+        Reserva reserva = new Reserva(siguienteId(), usuario, sala, personas, inicio, fin);
+
+        reservas.add(reserva);
+        agendaDe(idSala).put(inicio, reserva);
+
+        return reserva;
     }
 
     // M3.3 AGENDA DEL DIA. Recorre agendaDe(idSala).values() (ya sale ordenado por hora)
