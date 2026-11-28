@@ -89,8 +89,17 @@ public class SistemaReservas {
     //Busqueda lineal: cuenta las de ese usuario (mismo Banner),
     //en esa fecha y que NO esten "Cancelada"
     public int reservasDelDia(Usuario usuario, LocalDate fecha) {
-        // TODO Jose
-        throw new UnsupportedOperationException("Pendiente (Jose): reservasDelDia");
+        int cantidad = 0;
+
+        for (Reserva reserva : reservas) {
+            if (reserva.getUsuario().getBanner().equals(usuario.getBanner()) &&
+                    reserva.getInicio().toLocalDate().equals(fecha) &&
+                    !reserva.getEstado().equals("Cancelada")) {
+                cantidad++;
+            }
+        }
+
+        return cantidad;
     }
 
     // M3.2 DETECTAR CONFLICTO en la agenda de UN aula
@@ -142,8 +151,20 @@ public class SistemaReservas {
     //   5. return crearReservaEnSala(...)
     public Reserva crearReserva(String banner, int personas,
                                 LocalDateTime inicio, LocalDateTime fin) {
-        // TODO Jose
-        throw new UnsupportedOperationException("Pendiente (Jose): crearReserva");
+        if (personas < 1 || personas > MAX_PERSONAS) {
+            throw new IllegalArgumentException("El numero de personas debe estar entre 1 y 8");
+        }
+
+        validarHorario(inicio, fin);
+        usuarios.buscarUsuario(banner);
+
+        Sala sala = buscarSalaLibre(personas, inicio, fin);
+
+        if (sala == null) {
+            return null;
+        }
+
+        return crearReservaEnSala(banner, sala.getId(), personas, inicio, fin);
     }
 
     // CREAR RESERVA EN UN AULA CONCRETA. Tambien la usa M5
@@ -194,8 +215,15 @@ public class SistemaReservas {
     // M3.3 AGENDA DEL DIA. Recorre agendaDe(idSala).values() (ya sale ordenado por hora)
     // y guarda en un ArrayList las de esa fecha
     public ArrayList<Reserva> agendaDelDia(String idSala, LocalDate fecha) {
-        // TODO Jose
-        throw new UnsupportedOperationException("Pendiente (Jose): agendaDelDia");
+        ArrayList<Reserva> resultado = new ArrayList<>();
+
+        for (Reserva reserva : agendaDe(idSala).values()) {
+            if (reserva.getInicio().toLocalDate().equals(fecha)) {
+                resultado.add(reserva);
+            }
+        }
+
+        return resultado;
     }
 
     // M3.4 CANCELAR
@@ -206,8 +234,37 @@ public class SistemaReservas {
     //   4. setEstado("Cancelada") y agendaDe(idSala).remove(reserva.getInicio())
     //   5. AL FINAL: if (espera != null) { espera.aulaLiberada(reserva.getSala()); }
     public void cancelarReserva(String idReserva, String bannerCancela) {
-        // TODO Jose
-        throw new UnsupportedOperationException("Pendiente (Jose): cancelarReserva");
+        Reserva reserva = null;
+
+        // Busqueda lineal por ID
+        for (Reserva r : reservas) {
+            if (r.getId().equals(idReserva)) {
+                reserva = r;
+            }
+        }
+
+        if (reserva == null) {
+            throw new IllegalArgumentException("No existe una reserva con ese ID");
+        }
+
+        if (!reserva.getEstado().equals("Confirmada")) {
+            throw new IllegalArgumentException("La reserva ya no esta confirmada");
+        }
+
+        Usuario quienCancela = usuarios.buscarUsuario(bannerCancela);
+
+        if (!quienCancela.getBanner().equals(reserva.getUsuario().getBanner()) &&
+                !quienCancela.getRol().equals("Recepcionista")) {
+            throw new IllegalArgumentException("No tiene permiso para cancelar esta reserva");
+        }
+
+        reserva.setEstado("Cancelada");
+        agendaDe(reserva.getSala().getId()).remove(reserva.getInicio());
+
+        // Avisar a M5 que el aula quedo libre
+        if (espera != null) {
+            espera.aulaLiberada(reserva.getSala());
+        }
     }
 
     // Ya hecho: la ventana lo necesita
