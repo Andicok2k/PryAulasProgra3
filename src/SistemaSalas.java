@@ -28,8 +28,31 @@ public class SistemaSalas {
     //   comparacion < 0  -> seguir por la izquierda
     //   comparacion > 0  -> seguir por la derecha
     public int buscarIndicePorId(String id) {
-        // TODO Andres
-        throw new UnsupportedOperationException("Pendiente (Andres): buscarIndicePorId");
+        int i = 0;
+        int s = salas.size() - 1;
+        int c;
+        int comparacion;
+
+        if (id == null || id.trim().isEmpty()) {
+            return -1;
+        }
+
+        while (i <= s) {
+            c = (i + s) / 2;
+            comparacion = id.compareTo(salas.get(c).getId());
+
+            if (comparacion == 0) {
+                return c;
+            }
+
+            if (comparacion < 0) {
+                s = c - 1;
+            } else {
+                i = c + 1;
+            }
+        }
+
+        return -1;
     }
 
     // M1.3 CREAR AULA. Cada error: throw new IllegalArgumentException("...")
@@ -45,16 +68,43 @@ public class SistemaSalas {
 
     // M1.4 BUSCAR AULA. Si la posicion es -1 -> "No existe un aula con ese ID"
     public Sala buscarSala(String id) {
-        // TODO Andres
-        throw new UnsupportedOperationException("Pendiente (Andres): buscarSala");
+        int posicion = buscarIndicePorId(id);
+
+        if (posicion == -1) {
+            throw new IllegalArgumentException("No existe un aula con ese ID");
+        }
+
+        return salas.get(posicion);
     }
 
     // M1.5 AULAS DONDE CABE EL GRUPO, de la mas ajustada a la mas grande
     //   1. Busqueda lineal: activas y con capacidad >= personas, en un ArrayList nuevo
     //   2. Ordenar ESE ArrayList por capacidad ascendente con burbuja (j con j + 1)
     public ArrayList<Sala> candidatasPara(int personas) {
-        // TODO Andres
-        throw new UnsupportedOperationException("Pendiente (Andres): candidatasPara");
+        ArrayList<Sala> resultado = new ArrayList<>();
+
+        // Busqueda lineal: activas y donde cabe el grupo
+        for (Sala sala : salas) {
+            if (sala.isActiva() && sala.getCapacidad() >= personas) {
+                resultado.add(sala);
+            }
+        }
+
+        // Burbuja por capacidad: la mas ajustada queda primero
+        Sala aux;
+
+        for (int i = 0; i < resultado.size() - 1; i++) {
+            for (int j = 0; j < resultado.size() - 1 - i; j++) {
+
+                if (resultado.get(j).getCapacidad() > resultado.get(j + 1).getCapacidad()) {
+                    aux = resultado.get(j);
+                    resultado.set(j, resultado.get(j + 1));
+                    resultado.set(j + 1, aux);
+                }
+            }
+        }
+
+        return resultado;
     }
 
     // M1.6 FILTRAR POR PISO. Busqueda lineal que devuelve un ArrayList nuevo

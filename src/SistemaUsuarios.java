@@ -24,8 +24,13 @@ public class SistemaUsuarios {
 
     // M2.2 BUSCAR. usuarios.get(banner); si da null -> "Usuario no encontrado"
     public Usuario buscarUsuario(String banner) {
-        // TODO Andres
-        throw new UnsupportedOperationException("Pendiente (Andres): buscarUsuario");
+        Usuario usuario = usuarios.get(banner);
+
+        if (usuario == null) {
+            throw new IllegalArgumentException("Usuario no encontrado");
+        }
+
+        return usuario;
     }
 
     // Ya hecho: un HashMap no tiene orden, por eso se copia y se ordena con burbuja.
