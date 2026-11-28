@@ -1,0 +1,94 @@
+import java.util.ArrayList;
+
+// M1 SALAS (version minima) - Responsable: Andres
+public class SistemaSalas {
+
+    public static final int PISO_MINIMO = -5;
+    public static final int PISO_MAXIMO = 7;
+
+    // Siempre ordenada por ID para poder usar busqueda binaria
+    private ArrayList<Sala> salas;
+
+    public SistemaSalas() {
+        salas = new ArrayList<>();
+    }
+
+    // M1.1 ORDENAR POR ID CON BURBUJA
+    // Como en el taller, pero el ID es String y se compara asi:
+    //   salas.get(j).getId().compareTo(salas.get(j + 1).getId()) > 0
+    // compareTo da positivo si el primero va DESPUES en orden alfabetico.
+    public void ordenarPorIdBurbuja() {
+        // TODO Andres
+        throw new UnsupportedOperationException("Pendiente (Andres): ordenarPorIdBurbuja");
+    }
+
+    // M1.2 BUSQUEDA BINARIA POR ID. Devuelve la posicion o -1
+    //   int comparacion = id.compareTo(salas.get(c).getId());
+    //   comparacion == 0 -> lo encontro
+    //   comparacion < 0  -> seguir por la izquierda
+    //   comparacion > 0  -> seguir por la derecha
+    public int buscarIndicePorId(String id) {
+        // TODO Andres
+        throw new UnsupportedOperationException("Pendiente (Andres): buscarIndicePorId");
+    }
+
+    // M1.3 CREAR AULA. Cada error: throw new IllegalArgumentException("...")
+    //   1. ID vacio                          -> "El ID es obligatorio"
+    //   2. capacidad distinta de 1,2,3,4,6,8 -> "La capacidad no es valida"
+    //   3. piso fuera de PISO_MINIMO y PISO_MAXIMO -> "El piso no es valido"
+    //   4. buscarIndicePorId(id) != -1       -> "Ya existe un aula con ese ID"
+    //   5. Agregar a la lista, ordenar con burbuja y devolver la sala
+    public Sala crearSala(String id, int capacidad, int piso) {
+        // TODO Andres
+        throw new UnsupportedOperationException("Pendiente (Andres): crearSala");
+    }
+
+    // M1.4 BUSCAR AULA. Si la posicion es -1 -> "No existe un aula con ese ID"
+    public Sala buscarSala(String id) {
+        // TODO Andres
+        throw new UnsupportedOperationException("Pendiente (Andres): buscarSala");
+    }
+
+    // M1.5 AULAS DONDE CABE EL GRUPO, de la mas ajustada a la mas grande
+    //   1. Busqueda lineal: activas y con capacidad >= personas, en un ArrayList nuevo
+    //   2. Ordenar ESE ArrayList por capacidad ascendente con burbuja (j con j + 1)
+    public ArrayList<Sala> candidatasPara(int personas) {
+        // TODO Andres
+        throw new UnsupportedOperationException("Pendiente (Andres): candidatasPara");
+    }
+
+    // M1.6 FILTRAR POR PISO. Busqueda lineal que devuelve un ArrayList nuevo
+    public ArrayList<Sala> filtrarPorPiso(int piso) {
+        // TODO Andres
+        throw new UnsupportedOperationException("Pendiente (Andres): filtrarPorPiso");
+    }
+
+    // M1.7 INACTIVAR. Motivo vacio -> "El motivo es obligatorio". Usa buscarSala
+    public void inactivar(String id, String motivo) {
+        // TODO Andres
+        throw new UnsupportedOperationException("Pendiente (Andres): inactivar");
+    }
+
+    // M1.8 ACTIVAR. Usa buscarSala
+    public void activar(String id) {
+        // TODO Andres
+        throw new UnsupportedOperationException("Pendiente (Andres): activar");
+    }
+
+    // Ya hecho: la ventana lo necesita
+    public ArrayList<Sala> listarSalas() {
+        return new ArrayList<>(salas);
+    }
+
+    // DATOS INICIALES (ya hecho). Son FICTICIOS: cambien por aulas reales.
+    // OJO: deben ir escritas en orden de ID para que sirva la busqueda binaria
+    public void predefinir() {
+        salas.add(new Sala("-102", 2, -1));
+        salas.add(new Sala("-201", 1, -2));
+        salas.add(new Sala("210", 3, 2));
+        salas.add(new Sala("312", 4, 3));
+        salas.add(new Sala("313", 4, 3));
+        salas.add(new Sala("415", 6, 4));
+        salas.add(new Sala("705", 8, 7));
+    }
+}

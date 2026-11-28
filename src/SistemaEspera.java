@@ -1,0 +1,111 @@
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.PriorityQueue;
+
+// M5 LISTA DE ESPERA (modulo principal) - Responsable: Kevin
+public class SistemaEspera {
+
+    private SistemaUsuarios usuarios;
+    private SistemaReservas reservas;
+
+    // El que tiene mas prioridad sale primero con poll()
+    private PriorityQueue<SolicitudEspera> cola;
+
+    // Todas las solicitudes, en cualquier estado
+    private ArrayList<SolicitudEspera> solicitudes;
+
+    private int contador;
+
+    public SistemaEspera(SistemaUsuarios usuarios, SistemaReservas reservas) {
+        this.usuarios = usuarios;
+        this.reservas = reservas;
+        solicitudes = new ArrayList<>();
+        contador = 0;
+
+        // El comparador le dice a la cola quien va primero
+        cola = new PriorityQueue<>(new Comparator<SolicitudEspera>() {
+            @Override
+            public int compare(SolicitudEspera a, SolicitudEspera b) {
+                return compararPrioridad(a, b);
+            }
+        });
+    }
+
+    // M5.1 COMPARAR PRIORIDAD. Negativo: a va primero. Positivo: b va primero
+    //   1. Si tienen distintas faltas -> return a.getFaltas() - b.getFaltas();
+    //   2. Si empatan, va primero quien se anoto antes -> return a.getNumero() - b.getNumero();
+    public int compararPrioridad(SolicitudEspera a, SolicitudEspera b) {
+        // TODO Kevin
+        throw new UnsupportedOperationException("Pendiente (Kevin): compararPrioridad");
+    }
+
+    // M5.2 BUSCAR SOLICITUD ACTIVA. Busqueda lineal en solicitudes:
+    // mismo Banner y estado "En espera". Si no hay devuelve null
+    public SolicitudEspera buscarActiva(String banner) {
+        // TODO Kevin
+        throw new UnsupportedOperationException("Pendiente (Kevin): buscarActiva");
+    }
+
+    // M5.3 CADUCAR. Recorre solicitudes: las "En espera" cuyo inicio ya paso
+    // (!getInicio().isAfter(LocalDateTime.now())) quedan "Caducada"
+    public void caducarVencidas() {
+        // TODO Kevin
+        throw new UnsupportedOperationException("Pendiente (Kevin): caducarVencidas");
+    }
+
+    // M5.4 ANOTARSE. Cada error: throw new IllegalArgumentException("...")
+    //   1. Buscar usuario; si !puedeReservar() -> "El recepcionista no puede anotarse"
+    //   2. personas < 1 o > SistemaReservas.MAX_PERSONAS
+    //                                    -> "El numero de personas debe estar entre 1 y 8"
+    //   3. reservas.validarHorario(inicio, fin)
+    //   4. caducarVencidas()
+    //   5. buscarActiva(banner) != null  -> "Ya tiene una solicitud activa"
+    //   6. reservas.buscarSalaLibre(...) != null -> "Hay aulas libres, reserve directamente"
+    //   7. contador++, crear con ese numero, cola.add(s), solicitudes.add(s), devolver
+    public SolicitudEspera anotarse(String banner, int personas,
+                                    LocalDateTime inicio, LocalDateTime fin) {
+        // TODO Kevin
+        throw new UnsupportedOperationException("Pendiente (Kevin): anotarse");
+    }
+
+    // M5.5 SE LIBERO UN AULA. M3 llama a este metodo al cancelar
+    //   1. caducarVencidas()
+    //   2. ArrayList<SolicitudEspera> noAtendidas = new ArrayList<>();
+    //   3. while (!cola.isEmpty()):
+    //        SolicitudEspera s = cola.poll();
+    //        a. Si su estado NO es "En espera" -> continue  (eliminacion perezosa)
+    //        b. boolean asignada = false;
+    //        c. Si cabe en el aula y !reservas.hayConflicto(aula, s.getInicio(), s.getFin()):
+    //             try   { Reserva r = reservas.crearReservaEnSala(...);
+    //                     s.setEstado("Asignada"); s.setReserva(r); asignada = true; }
+    //             catch (IllegalArgumentException ex) { no se pudo, ej. maximo del dia }
+    //        d. Si !asignada -> noAtendidas.add(s)
+    //   4. DESPUES del while: cola.addAll(noAtendidas)   (dentro seria infinito)
+    public void aulaLiberada(Sala sala) {
+        // TODO Kevin
+        throw new UnsupportedOperationException("Pendiente (Kevin): aulaLiberada");
+    }
+
+    // M5.6 CANCELAR SOLICITUD (eliminacion perezosa)
+    //   1. buscarActiva(banner); si es null -> "No tiene una solicitud activa"
+    //   2. setEstado("Cancelada"). NO se saca de la cola: se ignora cuando salga con poll()
+    public void cancelarSolicitud(String banner) {
+        // TODO Kevin
+        throw new UnsupportedOperationException("Pendiente (Kevin): cancelarSolicitud");
+    }
+
+    // M5.7 COLA ORDENADA, sin vaciarla
+    //   1. Copiar a un ArrayList solo las "En espera"
+    //   2. Burbuja: intercambiar si compararPrioridad(lista.get(j), lista.get(j + 1)) > 0
+    //   (recorrer una PriorityQueue con for NO da el orden correcto)
+    public ArrayList<SolicitudEspera> colaOrdenada() {
+        // TODO Kevin
+        throw new UnsupportedOperationException("Pendiente (Kevin): colaOrdenada");
+    }
+
+    // Ya hecho: la ventana lo necesita
+    public ArrayList<SolicitudEspera> listarSolicitudes() {
+        return new ArrayList<>(solicitudes);
+    }
+}
