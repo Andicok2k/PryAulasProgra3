@@ -60,8 +60,12 @@ public class SistemaEspera {
     // M5.3 CADUCAR. Recorre solicitudes: las "En espera" cuyo inicio ya paso
     // (!getInicio().isAfter(LocalDateTime.now())) quedan "Caducada"
     public void caducarVencidas() {
-        // TODO Kevin
-        throw new UnsupportedOperationException("Pendiente (Kevin): caducarVencidas");
+        for (SolicitudEspera s : solicitudes) {
+            if (s.getEstado().equals("En espera") &&
+                    !s.getInicio().isAfter(LocalDateTime.now())) {
+                s.setEstado("Caducada");
+            }
+        }
     }
 
     // M5.4 ANOTARSE. Cada error: throw new IllegalArgumentException("...")
@@ -119,16 +123,59 @@ public class SistemaEspera {
     //        d. Si !asignada -> noAtendidas.add(s)
     //   4. DESPUES del while: cola.addAll(noAtendidas)   (dentro seria infinito)
     public void aulaLiberada(Sala sala) {
-        // TODO Kevin
-        throw new UnsupportedOperationException("Pendiente (Kevin): aulaLiberada");
+        caducarVencidas();
+
+        ArrayList<SolicitudEspera> noAtendidas = new ArrayList<>();
+
+        while (!cola.isEmpty()) {
+
+            // Sale la de mayor prioridad
+            SolicitudEspera s = cola.poll();
+
+            // Eliminacion perezosa: las canceladas o caducadas se descartan aqui
+            if (!s.getEstado().equals("En espera")) {
+                continue;
+            }
+
+            boolean asignada = false;
+
+            if (s.getPersonas() <= sala.getCapacidad() &&
+                    !reservas.hayConflicto(sala.getId(), s.getInicio(), s.getFin())) {
+                try {
+                    Reserva reserva = reservas.crearReservaEnSala(
+                            s.getUsuario().getBanner(), sala.getId(),
+                            s.getPersonas(), s.getInicio(), s.getFin());
+
+                    s.setEstado("Asignada");
+                    s.setReserva(reserva);
+                    asignada = true;
+
+                } catch (IllegalArgumentException ex) {
+                    // No se pudo asignar, por ejemplo por el maximo de reservas del dia
+                }
+            }
+
+            if (!asignada) {
+                noAtendidas.add(s);
+            }
+        }
+
+        // Se devuelven a la cola DESPUES del while; dentro seria un ciclo infinito
+        cola.addAll(noAtendidas);
     }
 
     // M5.6 CANCELAR SOLICITUD (eliminacion perezosa)
     //   1. buscarActiva(banner); si es null -> "No tiene una solicitud activa"
     //   2. setEstado("Cancelada"). NO se saca de la cola: se ignora cuando salga con poll()
     public void cancelarSolicitud(String banner) {
-        // TODO Kevin
-        throw new UnsupportedOperationException("Pendiente (Kevin): cancelarSolicitud");
+        SolicitudEspera solicitud = buscarActiva(banner);
+
+        if (solicitud == null) {
+            throw new IllegalArgumentException("No tiene una solicitud activa");
+        }
+
+        // No se saca de la cola: se descarta cuando salga con poll()
+        solicitud.setEstado("Cancelada");
     }
 
     // M5.7 COLA ORDENADA, sin vaciarla
@@ -136,8 +183,29 @@ public class SistemaEspera {
     //   2. Burbuja: intercambiar si compararPrioridad(lista.get(j), lista.get(j + 1)) > 0
     //   (recorrer una PriorityQueue con for NO da el orden correcto)
     public ArrayList<SolicitudEspera> colaOrdenada() {
-        // TODO Kevin
-        throw new UnsupportedOperationException("Pendiente (Kevin): colaOrdenada");
+        ArrayList<SolicitudEspera> lista = new ArrayList<>();
+
+        for (SolicitudEspera s : cola) {
+            if (s.getEstado().equals("En espera")) {
+                lista.add(s);
+            }
+        }
+
+        // Burbuja usando el mismo criterio de la cola
+        SolicitudEspera aux;
+
+        for (int i = 0; i < lista.size() - 1; i++) {
+            for (int j = 0; j < lista.size() - 1 - i; j++) {
+
+                if (compararPrioridad(lista.get(j), lista.get(j + 1)) > 0) {
+                    aux = lista.get(j);
+                    lista.set(j, lista.get(j + 1));
+                    lista.set(j + 1, aux);
+                }
+            }
+        }
+
+        return lista;
     }
 
     // Ya hecho: la ventana lo necesita
