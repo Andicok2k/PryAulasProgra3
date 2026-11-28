@@ -18,8 +18,18 @@ public class SistemaSalas {
     //   salas.get(j).getId().compareTo(salas.get(j + 1).getId()) > 0
     // compareTo da positivo si el primero va DESPUES en orden alfabetico.
     public void ordenarPorIdBurbuja() {
-        // TODO Andres
-        throw new UnsupportedOperationException("Pendiente (Andres): ordenarPorIdBurbuja");
+        Sala aux;
+
+        for (int i = 0; i < salas.size() - 1; i++) {
+            for (int j = 0; j < salas.size() - 1 - i; j++) {
+
+                if (salas.get(j).getId().compareTo(salas.get(j + 1).getId()) > 0) {
+                    aux = salas.get(j);
+                    salas.set(j, salas.get(j + 1));
+                    salas.set(j + 1, aux);
+                }
+            }
+        }
     }
 
     // M1.2 BUSQUEDA BINARIA POR ID. Devuelve la posicion o -1
@@ -62,8 +72,29 @@ public class SistemaSalas {
     //   4. buscarIndicePorId(id) != -1       -> "Ya existe un aula con ese ID"
     //   5. Agregar a la lista, ordenar con burbuja y devolver la sala
     public Sala crearSala(String id, int capacidad, int piso) {
-        // TODO Andres
-        throw new UnsupportedOperationException("Pendiente (Andres): crearSala");
+        if (id == null || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("El ID es obligatorio");
+        }
+
+        if (capacidad != 1 && capacidad != 2 && capacidad != 3 &&
+                capacidad != 4 && capacidad != 6 && capacidad != 8) {
+            throw new IllegalArgumentException("La capacidad no es valida");
+        }
+
+        if (piso < PISO_MINIMO || piso > PISO_MAXIMO) {
+            throw new IllegalArgumentException("El piso no es valido");
+        }
+
+        if (buscarIndicePorId(id) != -1) {
+            throw new IllegalArgumentException("Ya existe un aula con ese ID");
+        }
+
+        Sala sala = new Sala(id, capacidad, piso);
+
+        salas.add(sala);
+        ordenarPorIdBurbuja();
+
+        return sala;
     }
 
     // M1.4 BUSCAR AULA. Si la posicion es -1 -> "No existe un aula con ese ID"
