@@ -31,9 +31,7 @@ public class SistemaEspera {
         });
     }
 
-    // M5.1 COMPARAR PRIORIDAD. Negativo: a va primero. Positivo: b va primero
-    //   1. Si tienen distintas faltas -> return a.getFaltas() - b.getFaltas();
-    //   2. Si empatan, va primero quien se anoto antes -> return a.getNumero() - b.getNumero();
+
     public int compararPrioridad(SolicitudEspera a, SolicitudEspera b) {
         // Menos faltas va primero
         if (a.getFaltas() != b.getFaltas()) {
@@ -44,8 +42,7 @@ public class SistemaEspera {
         return a.getNumero() - b.getNumero();
     }
 
-    // M5.2 BUSCAR SOLICITUD ACTIVA. Busqueda lineal en solicitudes:
-    // mismo Banner y estado "En espera". Si no hay devuelve null
+
     public SolicitudEspera buscarActiva(String banner) {
         for (SolicitudEspera s : solicitudes) {
             if (s.getUsuario().getBanner().equals(banner) &&
@@ -57,8 +54,7 @@ public class SistemaEspera {
         return null;
     }
 
-    // M5.3 CADUCAR. Recorre solicitudes: las "En espera" cuyo inicio ya paso
-    // (!getInicio().isAfter(LocalDateTime.now())) quedan "Caducada"
+
     public void caducarVencidas() {
         for (SolicitudEspera s : solicitudes) {
             if (s.getEstado().equals("En espera") &&
