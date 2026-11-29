@@ -22,7 +22,7 @@ public class SistemaEspera {
         solicitudes = new ArrayList<>();
         contador = 0;
 
-        // El comparador le dice a la cola quien va primero
+
         cola = new PriorityQueue<>(new Comparator<SolicitudEspera>() {
             @Override
             public int compare(SolicitudEspera a, SolicitudEspera b) {
