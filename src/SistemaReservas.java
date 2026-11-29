@@ -19,10 +19,10 @@ public class SistemaReservas {
     private SistemaUsuarios usuarios;
     private SistemaEspera espera;
 
-    // Todas las reservas, incluso las canceladas
+    // Incluye reservas canceladas para conservar el historial.
     private ArrayList<Reserva> reservas;
 
-    // Clave: ID del aula. Valor: su agenda, con las reservas VIGENTES por hora de inicio
+    // Agenda vigente de cada aula, ordenada por hora de inicio.
     private HashMap<String, TreeMap<LocalDateTime, Reserva>> agendas;
 
     private int contador;
@@ -35,12 +35,12 @@ public class SistemaReservas {
         contador = 0;
     }
 
-    // Conecta M3 con M5 (ya hecho)
+    // Vincula la lista de espera para asignar aulas al cancelar reservas.
     public void setEspera(SistemaEspera espera) {
         this.espera = espera;
     }
 
-    // Devuelve la agenda del aula y la crea vacia si no existe (ya hecho)
+    // Obtiene la agenda del aula y la crea si aún no existe.
     private TreeMap<LocalDateTime, Reserva> agendaDe(String idSala) {
 
         if (!agendas.containsKey(idSala)) {
@@ -50,20 +50,12 @@ public class SistemaReservas {
         return agendas.get(idSala);
     }
 
-    // Genera R-1, R-2... (ya hecho)
     private String siguienteId() {
         contador++;
         return "R-" + contador;
     }
 
-    // VALIDAR HORARIO. Cada error: throw new IllegalArgumentException("...")
-    //   1. !fin.isAfter(inicio)                    -> "La hora de fin debe ser despues del inicio"
-    //   2. inicio.toLocalDate() distinto al de fin (equals) -> "Debe ser el mismo dia"
-    //   3. !inicio.isAfter(LocalDateTime.now())    -> "La fecha debe ser futura"
-    //   4. inicio.toLocalTime().isBefore(APERTURA) o fin.toLocalTime().isAfter(CIERRE)
-    //                                              -> "Fuera del horario de la biblioteca"
-    //   5. Duration.between(inicio, fin).toMinutes() > MAX_HORAS * 60
-    //                                              -> "La duracion maxima es de 2 horas"
+    // Verifica que el horario solicitado cumpla las reglas de reserva.
     public void validarHorario(LocalDateTime inicio, LocalDateTime fin) {
         if (!fin.isAfter(inicio)) {
             throw new IllegalArgumentException("La hora de fin debe ser despues del inicio");
@@ -86,8 +78,7 @@ public class SistemaReservas {
         }
     }
 
-    //Busqueda lineal: cuenta las de ese usuario (mismo Banner),
-    //en esa fecha y que NO esten "Cancelada"
+    // Cuenta las reservas vigentes del usuario para una fecha.
     public int reservasDelDia(Usuario usuario, LocalDate fecha) {
         int cantidad = 0;
 
@@ -102,24 +93,16 @@ public class SistemaReservas {
         return cantidad;
     }
 
-    // M3.2 DETECTAR CONFLICTO en la agenda de UN aula
-    //   TreeMap<LocalDateTime, Reserva> agenda = agendaDe(idSala);
-    //   Map.Entry<LocalDateTime, Reserva> anterior = agenda.floorEntry(inicio);
-    //     -> hay conflicto si NO es null y su fin es despues (isAfter) de mi inicio
-    //   Map.Entry<LocalDateTime, Reserva> siguiente = agenda.ceilingEntry(inicio);
-    //     -> hay conflicto si NO es null y su inicio es antes (isBefore) de mi fin
-    //   La reserva se saca con anterior.getValue()
+    // Revisa las reservas cercanas para detectar cruces de horario.
     public boolean hayConflicto(String idSala, LocalDateTime inicio, LocalDateTime fin) {
         TreeMap<LocalDateTime, Reserva> agenda = agendaDe(idSala);
 
-        // La reserva que empieza a mi misma hora o justo antes
         Map.Entry<LocalDateTime, Reserva> anterior = agenda.floorEntry(inicio);
 
         if (anterior != null && anterior.getValue().getFin().isAfter(inicio)) {
             return true;
         }
 
-        // La reserva que empieza a mi misma hora o justo despues
         Map.Entry<LocalDateTime, Reserva> siguiente = agenda.ceilingEntry(inicio);
 
         if (siguiente != null && siguiente.getValue().getInicio().isBefore(fin)) {
@@ -130,8 +113,7 @@ public class SistemaReservas {
 
     }
 
-    // BUSCAR AULA LIBRE. Recorre salas.candidatasPara(personas) y devuelve
-    // la primera sin conflicto. Si ninguna sirve devuelve null
+    // Busca el aula disponible más ajustada al grupo.
     public Sala buscarSalaLibre(int personas, LocalDateTime inicio, LocalDateTime fin) {
         for (Sala sala : salas.candidatasPara(personas)) {
             if (!hayConflicto(sala.getId(), inicio, fin)) {
@@ -142,13 +124,7 @@ public class SistemaReservas {
         return null;
     }
 
-    // M3.1 CREAR RESERVA con aula automatica
-    //   1. personas < 1 o > MAX_PERSONAS -> "El numero de personas debe estar entre 1 y 8"
-    //   2. validarHorario(inicio, fin)
-    //   3. usuarios.buscarUsuario(banner), para avisar primero si no existe
-    //   4. sala = buscarSalaLibre(...); si es null -> return null
-    //      (la ventana lo usa para ofrecer la lista de espera)
-    //   5. return crearReservaEnSala(...)
+    // Crea una reserva en la primera aula disponible.
     public Reserva crearReserva(String banner, int personas,
                                 LocalDateTime inicio, LocalDateTime fin) {
         if (personas < 1 || personas > MAX_PERSONAS) {
@@ -167,14 +143,7 @@ public class SistemaReservas {
         return crearReservaEnSala(banner, sala.getId(), personas, inicio, fin);
     }
 
-    // CREAR RESERVA EN UN AULA CONCRETA. Tambien la usa M5
-    //   1. Buscar usuario; si !puedeReservar() -> "El recepcionista no puede reservar"
-    //   2. validarHorario(inicio, fin)
-    //   3. Buscar sala; si no esta activa      -> "El aula esta inactiva"
-    //   4. personas < 1 o > capacidad          -> "El grupo no cabe en esa aula"
-    //   5. reservasDelDia(...) >= MAX_RESERVAS_POR_DIA -> "Ya tiene el maximo de reservas del dia"
-    //   6. hayConflicto(...)                   -> "Conflicto de horario en esa aula"
-    //   7. Crear con siguienteId(), reservas.add(r), agendaDe(idSala).put(inicio, r), devolver
+    // Crea una reserva en un aula concreta si cumple las reglas.
     public Reserva crearReservaEnSala(String banner, String idSala, int personas,
                                       LocalDateTime inicio, LocalDateTime fin) {
 
@@ -212,8 +181,7 @@ public class SistemaReservas {
         return reserva;
     }
 
-    // M3.3 AGENDA DEL DIA. Recorre agendaDe(idSala).values() (ya sale ordenado por hora)
-    // y guarda en un ArrayList las de esa fecha
+    // Devuelve las reservas del aula para la fecha indicada.
     public ArrayList<Reserva> agendaDelDia(String idSala, LocalDate fecha) {
         ArrayList<Reserva> resultado = new ArrayList<>();
 
@@ -226,17 +194,10 @@ public class SistemaReservas {
         return resultado;
     }
 
-    // M3.4 CANCELAR
-    //   1. Busqueda lineal por ID; si no esta     -> "No existe una reserva con ese ID"
-    //   2. Estado distinto de "Confirmada"        -> "La reserva ya no esta confirmada"
-    //   3. Buscar a quien cancela. Debe tener el mismo Banner del dueno o rol "Recepcionista"
-    //                                             -> "No tiene permiso para cancelar esta reserva"
-    //   4. setEstado("Cancelada") y agendaDe(idSala).remove(reserva.getInicio())
-    //   5. AL FINAL: if (espera != null) { espera.aulaLiberada(reserva.getSala()); }
+    // Cancela la reserva y ofrece el aula a la lista de espera.
     public void cancelarReserva(String idReserva, String bannerCancela) {
         Reserva reserva = null;
 
-        // Busqueda lineal por ID
         for (Reserva r : reservas) {
             if (r.getId().equals(idReserva)) {
                 reserva = r;
@@ -261,19 +222,16 @@ public class SistemaReservas {
         reserva.setEstado("Cancelada");
         agendaDe(reserva.getSala().getId()).remove(reserva.getInicio());
 
-        // Avisar a M5 que el aula quedo libre
         if (espera != null) {
             espera.aulaLiberada(reserva.getSala());
         }
     }
 
-    // Ya hecho: la ventana lo necesita
     public ArrayList<Reserva> listarReservas() {
         return new ArrayList<>(reservas);
     }
 
-    // DATOS INICIALES (ya hecho). Dos reservas para manana.
-    // Busca al usuario y al aula recorriendo las listas, para no depender de lo pendiente
+    // Carga dos reservas de ejemplo para mañana.
     public void predefinir() {
 
         LocalDate manana = LocalDate.now().plusDays(1);

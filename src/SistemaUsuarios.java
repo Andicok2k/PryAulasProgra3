@@ -1,22 +1,16 @@
 import java.util.ArrayList;
 import java.util.HashMap;
 
-// M2 USUARIOS (version minima) - Responsable: Andres
 public class SistemaUsuarios {
 
-    // Clave: codigo Banner. Valor: el usuario
+    // Usuarios indexados por código Banner.
     private HashMap<String, Usuario> usuarios;
 
     public SistemaUsuarios() {
         usuarios = new HashMap<>();
     }
 
-    // M2.1 REGISTRAR. Cada error: throw new IllegalArgumentException("...")
-    //   1. Banner vacio                  -> "El Banner es obligatorio"
-    //   2. Nombre vacio                  -> "El nombre es obligatorio"
-    //   3. Rol distinto de Estudiante, Profesor, Recepcionista -> "El rol no es valido"
-    //   4. usuarios.containsKey(banner)  -> "Ya existe un usuario con ese Banner"
-    //   5. Crear, usuarios.put(banner, usuario) y devolverlo
+    // Registra un usuario con un Banner único.
     public Usuario registrar(String banner, String nombre, String correo, String rol) {
         if (banner == null || banner.trim().isEmpty()) {
             throw new IllegalArgumentException("El Banner es obligatorio");
@@ -41,7 +35,6 @@ public class SistemaUsuarios {
         return usuario;
     }
 
-    // M2.2 BUSCAR. usuarios.get(banner); si da null -> "Usuario no encontrado"
     public Usuario buscarUsuario(String banner) {
         Usuario usuario = usuarios.get(banner);
 
@@ -52,8 +45,7 @@ public class SistemaUsuarios {
         return usuario;
     }
 
-    // Ya hecho: un HashMap no tiene orden, por eso se copia y se ordena con burbuja.
-    // Sirve de ejemplo de burbuja con compareTo
+    // Devuelve los usuarios ordenados por Banner.
     public ArrayList<Usuario> listarUsuarios() {
 
         ArrayList<Usuario> lista = new ArrayList<>(usuarios.values());
@@ -74,12 +66,12 @@ public class SistemaUsuarios {
         return lista;
     }
 
-    // DATOS INICIALES (ya hecho). Personas FICTICIAS
+    // Carga usuarios de ejemplo.
     public void predefinir() {
 
         Usuario conFalta = new Usuario("A002", "Estudiante Dos", "dos@ejemplo.com", "Estudiante");
 
-        // Con una falta, para mostrar que pierde prioridad en la lista de espera
+        // Tiene una falta para mostrar cómo afecta la prioridad en la espera.
         conFalta.registrarFalta();
 
         usuarios.put("A001", new Usuario("A001", "Estudiante Uno", "uno@ejemplo.com", "Estudiante"));

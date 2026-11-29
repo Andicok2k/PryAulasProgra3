@@ -2,17 +2,16 @@ import java.time.LocalDateTime;
 
 public class SolicitudEspera {
 
-    private int numero;             // 1, 2, 3... segun quien se anoto primero
+    private int numero;             // Orden de llegada.
     private Usuario usuario;
     private int personas;
-    private LocalDateTime inicio;   // horario deseado
+    private LocalDateTime inicio;   // Inicio solicitado.
     private LocalDateTime fin;
-    private int faltas;             // copia fija, ver nota
-    private String estado;          // En espera, Asignada, Cancelada o Caducada
-    private Reserva reserva;        // null hasta que se asigna
+    private int faltas;             // Faltas al momento de anotarse.
+    private String estado;          // En espera, Asignada, Cancelada o Caducada.
+    private Reserva reserva;        // Reserva asignada, si existe.
 
-    // NOTA: se COPIAN las faltas porque una PriorityQueue no se reordena
-    // sola si el dato con el que compara cambia mientras esta adentro.
+    // La prioridad conserva las faltas al momento de anotarse.
     public SolicitudEspera(int numero, Usuario usuario, int personas,
                            LocalDateTime inicio, LocalDateTime fin) {
 

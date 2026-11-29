@@ -1,10 +1,10 @@
 public class Usuario {
 
-    private String banner;      // no tiene setter: es inmodificable
+    private String banner;      // Identificador único.
     private String nombre;
     private String correo;
-    private String rol;         // Estudiante, Profesor o Recepcionista
-    private int faltas;         // solo para Estudiante y Profesor
+    private String rol;         // Estudiante, Profesor o Recepcionista.
+    private int faltas;         // Aplica a estudiantes y profesores.
 
     public Usuario(String banner, String nombre, String correo, String rol) {
         this.banner = banner;
@@ -42,12 +42,12 @@ public class Usuario {
         return faltas;
     }
 
-    // Estudiantes y profesores reservan. El recepcionista solo gestiona
+    // Solo estudiantes y profesores pueden reservar.
     public boolean puedeReservar() {
         return rol.equals("Estudiante") || rol.equals("Profesor");
     }
 
-    // M4 llamara a este metodo en la entrega final
+    // Registra una falta para un usuario que puede reservar.
     public void registrarFalta() {
 
         if (!puedeReservar()) {

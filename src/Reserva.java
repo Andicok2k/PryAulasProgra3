@@ -8,7 +8,7 @@ public class Reserva {
     private int personas;
     private LocalDateTime inicio;
     private LocalDateTime fin;
-    private String estado;      // Confirmada o Cancelada (M4 agregara mas)
+    private String estado;      // Confirmada o Cancelada.
 
     public Reserva(String id, Usuario usuario, Sala sala, int personas,
                    LocalDateTime inicio, LocalDateTime fin) {

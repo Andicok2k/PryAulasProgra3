@@ -1,6 +1,6 @@
 public class Sala {
 
-    private String id;          // igual al numero del aula: "312", "-201"
+    private String id;          // Número de aula.
     private int capacidad;
     private int piso;
     private boolean activa;

@@ -8,10 +8,10 @@ public class SistemaEspera {
     private SistemaUsuarios usuarios;
     private SistemaReservas reservas;
 
-    // El que tiene mas prioridad sale primero con poll()
+    // Las solicitudes pendientes se ordenan por prioridad.
     private PriorityQueue<SolicitudEspera> cola;
 
-    // Todas las solicitudes, en cualquier estado
+    // Historial de solicitudes, sin importar su estado.
     private ArrayList<SolicitudEspera> solicitudes;
 
     private int contador;
@@ -33,12 +33,12 @@ public class SistemaEspera {
 
 
     public int compararPrioridad(SolicitudEspera a, SolicitudEspera b) {
-        // Menos faltas va primero
+        // Menos faltas tiene mayor prioridad.
         if (a.getFaltas() != b.getFaltas()) {
             return a.getFaltas() - b.getFaltas();
         }
 
-        // Empate: va primero quien se anotó antes
+        // En empate, se respeta el orden de llegada.
         return a.getNumero() - b.getNumero();
     }
 
@@ -64,15 +64,7 @@ public class SistemaEspera {
         }
     }
 
-    // M5.4 ANOTARSE. Cada error: throw new IllegalArgumentException("...")
-    //   1. Buscar usuario; si !puedeReservar() -> "El recepcionista no puede anotarse"
-    //   2. personas < 1 o > SistemaReservas.MAX_PERSONAS
-    //                                    -> "El numero de personas debe estar entre 1 y 8"
-    //   3. reservas.validarHorario(inicio, fin)
-    //   4. caducarVencidas()
-    //   5. buscarActiva(banner) != null  -> "Ya tiene una solicitud activa"
-    //   6. reservas.buscarSalaLibre(...) != null -> "Hay aulas libres, reserve directamente"
-    //   7. contador++, crear con ese numero, cola.add(s), solicitudes.add(s), devolver
+    // Agrega una solicitud si no hay un aula disponible para ese horario.
     public SolicitudEspera anotarse(String banner, int personas,
                                     LocalDateTime inicio, LocalDateTime fin) {
         Usuario usuario = usuarios.buscarUsuario(banner);
@@ -105,19 +97,7 @@ public class SistemaEspera {
         return solicitud;
     }
 
-    // M5.5 SE LIBERO UN AULA. M3 llama a este metodo al cancelar
-    //   1. caducarVencidas()
-    //   2. ArrayList<SolicitudEspera> noAtendidas = new ArrayList<>();
-    //   3. while (!cola.isEmpty()):
-    //        SolicitudEspera s = cola.poll();
-    //        a. Si su estado NO es "En espera" -> continue  (eliminacion perezosa)
-    //        b. boolean asignada = false;
-    //        c. Si cabe en el aula y !reservas.hayConflicto(aula, s.getInicio(), s.getFin()):
-    //             try   { Reserva r = reservas.crearReservaEnSala(...);
-    //                     s.setEstado("Asignada"); s.setReserva(r); asignada = true; }
-    //             catch (IllegalArgumentException ex) { no se pudo, ej. maximo del dia }
-    //        d. Si !asignada -> noAtendidas.add(s)
-    //   4. DESPUES del while: cola.addAll(noAtendidas)   (dentro seria infinito)
+    // Asigna el aula liberada a la solicitud compatible con mayor prioridad.
     public void aulaLiberada(Sala sala) {
         caducarVencidas();
 
@@ -125,10 +105,9 @@ public class SistemaEspera {
 
         while (!cola.isEmpty()) {
 
-            // Sale la de mayor prioridad
             SolicitudEspera s = cola.poll();
 
-            // Eliminacion perezosa: las canceladas o caducadas se descartan aqui
+            // Las solicitudes canceladas o vencidas se descartan.
             if (!s.getEstado().equals("En espera")) {
                 continue;
             }
@@ -147,7 +126,7 @@ public class SistemaEspera {
                     asignada = true;
 
                 } catch (IllegalArgumentException ex) {
-                    // No se pudo asignar, por ejemplo por el maximo de reservas del dia
+                    // Si no cumple los límites de reserva, continúa en espera.
                 }
             }
 
@@ -156,13 +135,11 @@ public class SistemaEspera {
             }
         }
 
-        // Se devuelven a la cola DESPUES del while; dentro seria un ciclo infinito
+        // Se agregan al final para evitar procesarlas de nuevo en este ciclo.
         cola.addAll(noAtendidas);
     }
 
-    // M5.6 CANCELAR SOLICITUD (eliminacion perezosa)
-    //   1. buscarActiva(banner); si es null -> "No tiene una solicitud activa"
-    //   2. setEstado("Cancelada"). NO se saca de la cola: se ignora cuando salga con poll()
+    // Cancela la solicitud activa del usuario.
     public void cancelarSolicitud(String banner) {
         SolicitudEspera solicitud = buscarActiva(banner);
 
@@ -170,14 +147,11 @@ public class SistemaEspera {
             throw new IllegalArgumentException("No tiene una solicitud activa");
         }
 
-        // No se saca de la cola: se descarta cuando salga con poll()
+        // Se descarta de la cola cuando llegue su turno.
         solicitud.setEstado("Cancelada");
     }
 
-    // M5.7 COLA ORDENADA, sin vaciarla
-    //   1. Copiar a un ArrayList solo las "En espera"
-    //   2. Burbuja: intercambiar si compararPrioridad(lista.get(j), lista.get(j + 1)) > 0
-    //   (recorrer una PriorityQueue con for NO da el orden correcto)
+    // Devuelve las solicitudes pendientes ordenadas por prioridad.
     public ArrayList<SolicitudEspera> colaOrdenada() {
         ArrayList<SolicitudEspera> lista = new ArrayList<>();
 
@@ -187,7 +161,6 @@ public class SistemaEspera {
             }
         }
 
-        // Burbuja usando el mismo criterio de la cola
         SolicitudEspera aux;
 
         for (int i = 0; i < lista.size() - 1; i++) {
@@ -204,7 +177,6 @@ public class SistemaEspera {
         return lista;
     }
 
-    // Ya hecho: la ventana lo necesita
     public ArrayList<SolicitudEspera> listarSolicitudes() {
         return new ArrayList<>(solicitudes);
     }
