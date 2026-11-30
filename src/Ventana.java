@@ -406,7 +406,7 @@ public class Ventana {
         try {
             modeloCola.addAll(espera.colaOrdenada());
         } catch (UnsupportedOperationException ex) {
-            // colaOrdenada todavia no esta programado
+
         }
 
         lstCola.setModel(modeloCola);
