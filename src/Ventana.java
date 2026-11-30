@@ -402,12 +402,8 @@ public class Ventana {
         lstReservas.setModel(modeloReservas);
 
         DefaultListModel<SolicitudEspera> modeloCola = new DefaultListModel<>();
-
-        try {
-            modeloCola.addAll(espera.colaOrdenada());
-        } catch (UnsupportedOperationException ex) {
-
-        }
+        modeloCola.addAll(espera.colaOrdenada());
+        lstCola.setModel(modeloCola);
 
         lstCola.setModel(modeloCola);
 
